@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Great Indian Cookbook</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --saffron:   #FF9933;
+      --deep-saf:  #E07B00;
+      --gold:      #F5C842;
+      --crimson:   #C0392B;
+      --cream:     #FFF8EE;
+      --card-bg:   #FFFFFF;
+      --text-dark: #2C1A0E;
+      --text-mid:  #5C3D1E;
+      --text-light:#8A6040;
+      --border:    #F0D8B8;
+      --shadow:    rgba(180, 100, 20, 0.15);
+      --radius:    16px;
+      --transition: 0.28s ease;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      background-color: var(--cream);
+      color: var(--text-dark);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, #C0392B 0%, #E07B00 50%, #FF9933 100%);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 15px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    /* ── AUTH BUTTONS ── */
+    .auth-bar {
+      position: absolute;
+      top: 15px;
+      right: 24px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .auth-btn {
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-login { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.4); }
+    .btn-signup { background: var(--gold); color: var(--crimson); }
+    .btn-login:hover { background: rgba(255,255,255,0.1); }
+
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+      color: #fff;
+    }
+    header h1 span { color: var(--gold); }
+
+    nav { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1.5px solid rgba(255,255,255,0.3);
+    }
+
+    /* ── CONTROLS ── */
+    .controls { max-width: 1200px; margin: 30px auto 10px; padding: 0 20px; display: flex; flex-wrap: wrap; gap: 15px; justify-content: space-between; align-items: center; }
+    .search-wrap { position: relative; flex: 1; max-width: 400px; }
+    .search-wrap input { width: 100%; padding: 12px 15px 12px 40px; border-radius: 30px; border: 2px solid var(--border); outline: none; }
+    
+    .btn-action { padding: 11px 20px; border-radius: 30px; border: none; font-weight: 700; cursor: pointer; transition: 0.2s; }
+    .btn-rand { background: var(--crimson); color: white; }
+    .btn-fav { background: white; color: var(--crimson); border: 2px solid var(--crimson); }
+
+    /* ── GRID & CARDS ── */
+    .recipe-grid { max-width: 1200px; margin: 20px auto 60px; padding: 0 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px; }
+    .card { background: #fff; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); box-shadow: 0 5px 15px var(--shadow); display: flex; flex-direction: column; }
+    .img-box { position: relative; height: 200px; }
+    .img-box img { width: 100%; height: 100%; object-fit: cover; }
+    .fav-heart { position: absolute; top: 12px; right: 12px; background: white; border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+
+    .card-content { padding: 20px; flex: 1; }
+    .card-content h2 { font-family: 'Playfair Display'; font-size: 1.4rem; margin-bottom: 8px; }
+    .meta-info { font-size: 0.75rem; color: var(--text-light); font-weight: 700; margin-bottom: 12px; text-transform: uppercase; }
+    .desc { font-size: 0.9rem; color: var(--text-mid); line-height: 1.5; margin-bottom: 15px; }
+
+    .toggle-btns { display: flex; gap: 8px; }
+    .btn-t { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--cream); font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+    .btn-t.active { background: var(--saffron); color: white; }
+
+    .details { display: none; margin-top: 15px; padding-top: 15px; border-top: 1px dashed var(--border); }
+    .details.open { display: block; }
+    .details h4 { font-size: 0.8rem; color: var(--saffron); text-transform: uppercase; margin-bottom: 8px; }
+    .details ul, .details ol { padding-left: 20px; font-size: 0.85rem; color: var(--text-mid); }
+
+    /* ── MODALS ── */
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+    .overlay.show { display: flex; }
+    .modal { background: white; padding: 30px; border-radius: 20px; width: 100%; max-width: 400px; }
+    .modal h2 { margin-bottom: 6px; font-family: 'Playfair Display'; }
+    .modal-subtitle { font-size: 0.8rem; color: var(--text-light); margin-bottom: 20px; }
+
+    /* Input wrapper — shows red border on error */
+    .field-wrap { margin-bottom: 14px; }
+    .field-wrap input {
+      width: 100%; padding: 12px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: 0.9rem; outline: none;
+      transition: border-color 0.2s;
+    }
+    .field-wrap input:focus { border-color: var(--saffron); }
+    .field-wrap input.error { border-color: var(--crimson); background: #fff5f5; }
+
+    /* Small error message below each field */
+    .field-error { display: none; font-size: 0.75rem; color: var(--crimson); margin-top: 4px; padding-left: 4px; }
+    .field-error.show { display: block; }
+
+    /* Password strength bar */
+    .strength-bar-wrap { height: 4px; background: #eee; border-radius: 4px; margin-top: 6px; overflow: hidden; }
+    .strength-bar { height: 100%; width: 0%; border-radius: 4px; transition: width 0.3s, background 0.3s; }
+
+    .modal-submit { width: 100%; padding: 12px; background: var(--crimson); color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 4px; font-size: 0.95rem; transition: background 0.2s; }
+    .modal-submit:hover { background: var(--deep-saf); }
+
+    /* Mode switcher link inside modal */
+    .switch-mode { text-align: center; margin-top: 14px; font-size: 0.82rem; color: var(--text-light); }
+    .switch-mode a { color: var(--crimson); font-weight: 700; cursor: pointer; text-decoration: none; }
+
+    footer { text-align: center; padding: 40px; color: var(--text-light); border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="auth-bar" id="authBar">
+        <button class="auth-btn btn-login" onclick="openAuth('login')">Login</button>
+        <button class="auth-btn btn-signup" onclick="openAuth('signup')">Sign Up</button>
+      </div>
+      <h1>🍛 Indian <span>Recipe Book</span></h1>
+      <nav>
+        <a href="#" onclick="filterReg('All')">All</a>
+        <a href="#" onclick="filterReg('North India')">North</a>
+        <a href="#" onclick="filterReg('South India')">South</a>
+        <a href="#" onclick="filterReg('West India')">West</a>
+        <a href="#" onclick="filterReg('East India')">East</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="search-wrap">
+      <span style="position:absolute; left:15px; top:12px;">🔍</span>
+      <input type="text" id="search" placeholder="Search 20+ authentic recipes..." oninput="runSearch()">
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn-action btn-rand" onclick="randomPick()">🎲 Random</button>
+      <button class="btn-action btn-fav" id="favToggle" onclick="toggleFavList()">❤️ Favourites</button>
+    </div>
+  </div>
+
+  <div class="recipe-grid" id="grid"></div>
+
+  <!-- AUTH MODAL -->
+  <div class="overlay" id="authModal">
+    <div class="modal">
+      <h2 id="authTitle">Login</h2>
+      <p class="modal-subtitle" id="authSubtitle">Welcome back! Enter your details.</p>
+
+      <!-- Email -->
+      <div class="field-wrap">
+        <input type="email" id="uEmail" placeholder="Email Address" oninput="clearErr('emailErr', this)" />
+        <div class="field-error" id="emailErr">Please enter a valid email address.</div>
+      </div>
+
+      <!-- Password -->
+      <div class="field-wrap">
+        <input type="password" id="uPass" placeholder="Password (min 8 characters)" oninput="onPassInput()" />
+        <div class="field-error" id="passErr">Password must be at least 8 characters.</div>
+        <!-- Strength bar — only visible during Sign Up -->
+        <div class="strength-bar-wrap" id="strengthWrap" style="display:none">
+          <div class="strength-bar" id="strengthBar"></div>
+        </div>
+      </div>
+
+      <!-- Confirm Password — Sign Up only -->
+      <div class="field-wrap" id="confirmWrap" style="display:none">
+        <input type="password" id="uConfirm" placeholder="Confirm Password" oninput="clearErr('confirmErr', this)" />
+        <div class="field-error" id="confirmErr">Passwords do not match.</div>
+      </div>
+
+      <!-- Submit -->
+      <button class="modal-submit" id="authSubmitBtn" onclick="handleUser()">Login</button>
+
+      <!-- Switch between Login ↔ Sign Up -->
+      <div class="switch-mode" id="switchMode">
+        Don't have an account? <a onclick="switchAuthMode()">Sign Up</a>
+      </div>
+
+      <button onclick="closeAuth()" style="background:none;border:none;width:100%;margin-top:12px;cursor:pointer;color:var(--text-light);font-size:0.82rem;">✕ Cancel</button>
+    </div>
+  </div>
+
+  <footer>Made with Spice & Soul © 2026</footer>
+
+  <script>
+    // FULL DATABASE RESTORED
+    const recipes = [
+      { name: "Butter Chicken", region: "North India", time: "50m", veg: false, image: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?w=600", desc: "Creamy tomato-butter sauce with tender chicken.", ingredients: ["500g Chicken", "1 cup Cream", "Tomato Puree", "Butter"], steps: ["Marinate chicken in yogurt.", "Cook tomato base with butter.", "Mix and simmer."] },
+      { name: "Chicken Biryani", region: "North India", time: "1h 10m", veg: false, image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=600", desc: "Fragrant basmati rice layered with spiced meat.", ingredients: ["Basmati Rice", "Chicken", "Saffron", "Fried Onions"], steps: ["Parboil rice.", "Cook meat with spices.", "Layer and slow cook (Dum)."] },
+      { name: "Masala Dosa", region: "South India", time: "30m", veg: true, image: "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=600", desc: "Crispy rice crepe with spiced potato filling.", ingredients: ["Dosa Batter", "Potatoes", "Mustard Seeds", "Curry Leaves"], steps: ["Prepare potato masala.", "Spread batter on hot griddle.", "Fill and fold."] },
+      { name: "Paneer Tikka", region: "North India", time: "40m", veg: true, image: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=600", desc: "Grilled cottage cheese with peppers.", ingredients: ["Paneer", "Yogurt", "Chili Powder", "Bell Peppers"], steps: ["Marinate cubes.", "Skewer with veggies.", "Grill until charred."] },
+      { name: "Chole Bhature", region: "North India", time: "45m", veg: true, image: "https://images.unsplash.com/photo-1626132647523-66f5bf380027?w=600", desc: "Spicy chickpeas with deep-fried bread.", ingredients: ["Chickpeas", "Maida Flour", "Chole Masala"], steps: ["Cook chickpeas in gravy.", "Knead and fry bhature.", "Serve with pickles."] },
+      { name: "Rajma Chawal", region: "North India", time: "50m", veg: true, image: "https://images.unsplash.com/photo-1616299915952-04c803388e5f?w=600", desc: "Kidney beans in thick tomato gravy.", ingredients: ["Kidney Beans", "Cumin", "Ginger-Garlic", "Rice"], steps: ["Boil beans.", "Sauté masala.", "Simmer together."] },
+      { name: "Palak Paneer", region: "North India", time: "35m", veg: true, image: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=600", desc: "Spinach puree with paneer cubes.", ingredients: ["Spinach", "Paneer", "Garlic", "Cream"], steps: ["Blanch and puree spinach.", "Sauté garlic and paneer.", "Mix and simmer."] },
+      { name: "Aloo Paratha", region: "North India", time: "30m", veg: true, image: "https://www.indianhealthyrecipes.com/wp-content/uploads/2020/08/aloo-paratha-recipe.jpg", desc: "Stuffed potato flatbread.", ingredients: ["Wheat Flour", "Boiled Potatoes", "Green Chili"], steps: ["Make potato stuffing.", "Stuff into dough ball.", "Roll and cook with ghee."] },
+      { name: "Samosa", region: "North India", time: "50m", veg: true, image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600", desc: "Fried pastry with savory filling.", ingredients: ["Flour", "Potatoes", "Peas", "Spices"], steps: ["Make pastry dough.", "Fill with potato mix.", "Deep fry until gold."] },
+      { name: "Pav Bhaji", region: "West India", time: "35m", veg: true, image: "https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=600", desc: "Mashed vegetable curry with soft rolls.", ingredients: ["Potatoes", "Butter", "Pav Bhaji Masala", "Bread"], steps: ["Mash boiled veggies.", "Cook with lots of butter.", "Toast bread."] },
+      { name: "Dhokla", region: "West India", time: "40m", veg: true, image: "https://images.unsplash.com/photo-1606502973842-f64bc2785fe5?w=600", desc: "Steamed savory gram flour cake.", ingredients: ["Gram Flour", "Eno", "Mustard Seeds"], steps: ["Steam the batter.", "Prepare tempering.", "Pour over cake."] },
+      { name: "Idli Sambar", region: "South India", time: "20m", veg: true, image: "https://instamart-media-assets.swiggy.com/swiggy/image/upload/fl_lossy,f_auto,q_auto,h_960,w_960//InstamartAssets/Receipes/sambhar_idli.webp", desc: "Steamed rice cakes with lentil soup.", ingredients: ["Rice Batter", "Lentils", "Tamarind"], steps: ["Steam idlis.", "Cook dal with veggies.", "Serve hot."] },
+      { name: "Pani Puri", region: "North India", time: "20m", veg: true, image: "https://www.awesomecuisine.com/wp-content/uploads/2007/11/Pani-Puri.jpg", desc: "Crispy balls with tangy mint water.", ingredients: ["Puris", "Mint", "Tamarind", "Chickpeas"], steps: ["Make spiced water.", "Stuff puri with potato.", "Dip and eat."] },
+      { name: "Gulab Jamun", region: "North India", time: "45m", veg: true, image: "https://static.toiimg.com/thumb/63799510.cms?imgsize=1091643&width=800", desc: "Milk solids in sugar syrup.", ingredients: ["Milk Powder", "Sugar", "Cardamom"], steps: ["Make small balls.", "Deep fry.", "Soak in syrup."] },
+      { name: "Jalebi", region: "North India", time: "35m", veg: true, image: "https://static.toiimg.com/thumb/53099699.cms?width=1200", desc: "Crispy sweet spirals.", ingredients: ["Maida", "Yogurt", "Saffron Syrup"], steps: ["Fry batter spirals.", "Soak in hot syrup.", "Serve warm."] },
+      { name: "Fish Curry", region: "South India", time: "35m", veg: false, image: "https://vismaifood.com/storage/app/uploads/public/daa/96d/7bc/thumb__1200_0_0_0_auto.jpg", desc: "Tangy coconut-based fish stew.", ingredients: ["Fish", "Coconut Milk", "Tamarind"], steps: ["Sauté onions.", "Add coconut milk.", "Simmer fish gently."] },
+      { name: "Rogan Josh", region: "North India", time: "1h", veg: false, image: "https://images.unsplash.com/photo-1545247181-516773cae754?w=600", desc: "Aromatic Kashmiri lamb curry.", ingredients: ["Lamb", "Kashmiri Chili", "Yogurt"], steps: ["Sear meat.", "Slow cook with spices.", "Finish with yogurt."] },
+      { name: "Dal Tadka", region: "North India", time: "35m", veg: true, image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=600", desc: "Yellow lentils with tempered spices.", ingredients: ["Lentils", "Garlic", "Ghee", "Cumin"], steps: ["Boil dal.", "Prepare garlic tadka.", "Pour and serve."] }
+    ];
+
+    let currentRegion = 'All';
+    let favs = new Set();
+    let showFavs = false;
+
+    function render() {
+      const grid = document.getElementById('grid');
+      const term = document.getElementById('search').value.toLowerCase();
+      
+      const filtered = recipes.filter((r, i) => {
+        const matchSearch = r.name.toLowerCase().includes(term);
+        const matchReg = currentRegion === 'All' || r.region === currentRegion;
+        const matchFav = !showFavs || favs.has(i);
+        return matchSearch && matchReg && matchFav;
+      });
+
+      grid.innerHTML = filtered.map((r, i) => {
+        const origIdx = recipes.indexOf(r);
+        return `
+        <div class="card">
+          <div class="img-box">
+            <img src="${r.image}" alt="${r.name}">
+            <button class="fav-heart" onclick="toggleHeart(${origIdx})">${favs.has(origIdx) ? '❤️' : '🤍'}</button>
+          </div>
+          <div class="card-content">
+            <div class="meta-info">${r.region} • ${r.time} • ${r.veg ? 'Veg' : 'Non-Veg'}</div>
+            <h2>${r.name}</h2>
+            <p class="desc">${r.desc}</p>
+            <div class="toggle-btns">
+              <button class="btn-t" onclick="toggleData('ing-${origIdx}', this)">Ingredients</button>
+              <button class="btn-t" onclick="toggleData('step-${origIdx}', this)">Steps</button>
+            </div>
+            <div id="ing-${origIdx}" class="details">
+              <h4>Ingredients</h4>
+              <ul>${r.ingredients.map(ing => `<li>${ing}</li>`).join('')}</ul>
+            </div>
+            <div id="step-${origIdx}" class="details">
+              <h4>Instructions</h4>
+              <ol>${r.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+            </div>
+          </div>
+        </div>
+      `}).join('');
+    }
+
+    function toggleData(id, btn) {
+      const el = document.getElementById(id);
+      const isVisible = el.classList.toggle('open');
+      btn.classList.toggle('active', isVisible);
+    }
+
+    function toggleHeart(idx) {
+      if(favs.has(idx)) favs.delete(idx);
+      else favs.add(idx);
+      render();
+    }
+
+    function runSearch() { showFavs = false; render(); }
+    function filterReg(reg) { currentRegion = reg; showFavs = false; render(); }
+    function toggleFavList() { 
+      showFavs = !showFavs; 
+      document.getElementById('favToggle').style.background = showFavs ? 'var(--crimson)' : 'white';
+      document.getElementById('favToggle').style.color = showFavs ? 'white' : 'var(--crimson)';
+      render(); 
+    }
+    function randomPick() { alert("Try this: " + recipes[Math.floor(Math.random() * recipes.length)].name); }
+
+    // ── AUTH STATE ──────────────────────────────────────────
+    let authMode = 'login'; // 'login' or 'signup'
+
+    // Open modal and set mode
+    function openAuth(type) {
+      authMode = type;
+      updateModalUI();
+      document.getElementById('authModal').classList.add('show');
+      // Clear any leftover values/errors
+      ['uEmail','uPass','uConfirm'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      clearAllErrors();
+    }
+
+    // Close modal
+    function closeAuth() {
+      document.getElementById('authModal').classList.remove('show');
+    }
+
+    // Toggle between Login and Sign Up inside the modal
+    function switchAuthMode() {
+      authMode = authMode === 'login' ? 'signup' : 'login';
+      updateModalUI();
+      clearAllErrors();
+      ['uEmail','uPass','uConfirm'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+    }
+
+    // Update modal labels/fields based on current mode
+    function updateModalUI() {
+      const isSignup = authMode === 'signup';
+      document.getElementById('authTitle').innerText       = isSignup ? 'Create Account' : 'Login';
+      document.getElementById('authSubtitle').innerText    = isSignup ? 'Join us! Fill in your details below.' : 'Welcome back! Enter your details.';
+      document.getElementById('authSubmitBtn').innerText   = isSignup ? 'Sign Up' : 'Login';
+      document.getElementById('confirmWrap').style.display = isSignup ? 'block' : 'none';
+      document.getElementById('strengthWrap').style.display = isSignup ? 'block' : 'none';
+      document.getElementById('switchMode').innerHTML = isSignup
+        ? 'Already have an account? <a onclick="switchAuthMode()">Login</a>'
+        : 'Don\'t have an account? <a onclick="switchAuthMode()">Sign Up</a>';
+    }
+
+    // Called while typing in the password field
+    function onPassInput() {
+      clearErr('passErr', document.getElementById('uPass'));
+      if (authMode === 'signup') updateStrengthBar();
+    }
+
+    // Password strength bar (Sign Up only)
+    function updateStrengthBar() {
+      const pass = document.getElementById('uPass').value;
+      const bar  = document.getElementById('strengthBar');
+      let score = 0;
+      if (pass.length >= 8)              score++;
+      if (/[A-Z]/.test(pass))            score++;
+      if (/[0-9]/.test(pass))            score++;
+      if (/[^A-Za-z0-9]/.test(pass))     score++;
+      const widths = ['0%', '25%', '50%', '75%', '100%'];
+      const colors = ['#ccc', '#e74c3c', '#e67e22', '#f1c40f', '#27ae60'];
+      bar.style.width      = widths[score];
+      bar.style.background = colors[score];
+    }
+
+    // Show an error on a field
+    function showErr(errId, inputEl, msg) {
+      const errEl = document.getElementById(errId);
+      if (msg) errEl.innerText = msg;
+      errEl.classList.add('show');
+      if (inputEl) inputEl.classList.add('error');
+    }
+
+    // Clear an error when user starts re-typing
+    function clearErr(errId, inputEl) {
+      document.getElementById(errId).classList.remove('show');
+      if (inputEl) inputEl.classList.remove('error');
+    }
+
+    // Clear all errors at once
+    function clearAllErrors() {
+      ['emailErr','passErr','confirmErr'].forEach(id => {
+        document.getElementById(id).classList.remove('show');
+      });
+      ['uEmail','uPass','uConfirm'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('error');
+      });
+    }
+
+    // ── MAIN VALIDATION & SUBMIT ──────────────────────────────
+    function handleUser() {
+      const emailEl   = document.getElementById('uEmail');
+      const passEl    = document.getElementById('uPass');
+      const confirmEl = document.getElementById('uConfirm');
+
+      const email    = emailEl.value.trim();
+      const password = passEl.value;
+      const confirm  = confirmEl ? confirmEl.value : '';
+
+      let valid = true;
+      clearAllErrors();
+
+      // 1. Email — must contain @ and a dot after it
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!email || !emailRegex.test(email)) {
+        showErr('emailErr', emailEl, 'Please enter a valid email address.');
+        valid = false;
+      }
+
+      // 2. Password — must be at least 8 characters
+      if (password.length < 8) {
+        showErr('passErr', passEl, 'Password must be at least 8 characters long.');
+        valid = false;
+      }
+
+      // 3. Confirm password (Sign Up only)
+      if (authMode === 'signup' && password !== confirm) {
+        showErr('confirmErr', confirmEl, 'Passwords do not match. Please try again.');
+        valid = false;
+      }
+
+      // Stop here if any field is invalid
+      if (!valid) return;
+
+      // ── All good! Log the user in ──
+      const name = email.split('@')[0];
+      const greeting = authMode === 'signup' ? `Welcome, ${name}!` : `Hi, ${name}`;
+      document.getElementById('authBar').innerHTML =
+        `<span style="color:white;font-weight:700;font-size:0.8rem">
+          ${greeting} &nbsp;|&nbsp;
+          <a href="#" onclick="location.reload()" style="color:var(--gold);text-decoration:none">Logout</a>
+        </span>`;
+      closeAuth();
+    }
+
+    render();
+  </script>
+</body>
+</html>
